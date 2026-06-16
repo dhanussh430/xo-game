@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>X-O GMAE | Ultimate Tic-Tac-Toe</title>
+    <meta name="description" content="A premium, highly interactive, and beautiful X-O (Tic-Tac-Toe) game featuring smart AI levels, synthetic audio effects, local multiplayer, scoreboard tracking, and dynamic visual themes.">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-cyberpunk">
+    <!-- Interactive Background Canvases -->
+    <canvas id="particles-canvas"></canvas>
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Main Game Container -->
+    <main class="container" id="main-container">
+        
+        <!-- Header Section -->
+        <header>
+            <div class="logo">
+                <h1><i class="fa-solid fa-gamepad"></i> X-O GAME</h1>
+            </div>
+            <div class="header-controls">
+                <!-- Theme Select -->
+                <div class="theme-select-container">
+                    <select id="theme-selector" class="select-custom" aria-label="Select Theme">
+                        <option value="cyberpunk">Cyberpunk Neon</option>
+                        <option value="oceanic">Oceanic Breeze</option>
+                        <option value="forest">Forest Moss</option>
+                        <option value="retro">Retro Arcade</option>
+                    </select>
+                </div>
+                <!-- Sound Toggle -->
+                <button id="sound-toggle" class="control-btn" aria-label="Toggle Sound" title="Toggle Sound">
+                    <i id="sound-icon" class="fa-solid fa-volume-high"></i>
+                </button>
+                <!-- Rules Modal Trigger -->
+                <button id="rules-trigger" class="control-btn" aria-label="How to Play" title="How to Play">
+                    <i class="fa-solid fa-circle-info"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Screen 1: Configuration screen -->
+        <section id="config-screen" class="config-screen">
+            <!-- Game Mode Selection -->
+            <div>
+                <h2 class="section-title">Select Game Mode</h2>
+                <div class="mode-grid">
+                    <div class="mode-card active" data-mode="pvp" id="mode-pvp">
+                        <i class="fa-solid fa-users"></i>
+                        <h3>Player vs Player</h3>
+                        <p>Play with a friend locally</p>
+                    </div>
+                    <div class="mode-card" data-mode="ai" id="mode-ai">
+                        <i class="fa-solid fa-robot"></i>
+                        <h3>Player vs AI</h3>
+                        <p>Test your skills against CPU</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Difficulty Level (Hidden by default unless AI mode selected) -->
+            <div id="ai-difficulty-container" class="difficulty-slider-container" style="display: none;">
+                <h2 class="section-title">AI Difficulty</h2>
+                <div class="difficulty-options">
+                    <button class="diff-btn active" data-difficulty="easy">Easy</button>
+                    <button class="diff-btn" data-difficulty="medium">Medium</button>
+                    <button class="diff-btn" data-difficulty="impossible">Impossible</button>
+                </div>
+            </div>
+
+            <!-- Player Nicknames Input -->
+            <div>
+                <h2 class="section-title">Player Details</h2>
+                <div class="names-container">
+                    <div class="input-group">
+                        <label for="player1-input">Player 1 (X) Name</label>
+                        <input type="text" id="player1-input" class="input-custom" value="Player 1" maxlength="12" placeholder="Enter name">
+                    </div>
+                    <div class="input-group" id="player2-input-group">
+                        <label for="player2-input" id="player2-label">Player 2 (O) Name</label>
+                        <input type="text" id="player2-input" class="input-custom" value="Player 2" maxlength="12" placeholder="Enter name">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Play Button -->
+            <button id="play-button" class="btn-action">START MATCH</button>
+        </section>
+
+        <!-- Screen 2: Game Board screen -->
+        <section id="game-screen" class="game-screen hidden">
+            <!-- Scoreboard -->
+            <div class="scoreboard">
+                <div class="score-player" id="score-p1-card">
+                    <div class="score-marker x">X</div>
+                    <div class="score-name" id="score-p1-name">Player 1</div>
+                    <div class="score-val" id="score-p1-val">0</div>
+                </div>
+                <div class="score-divider">
+                    <div class="draw-title">Draws</div>
+                    <div class="draw-val" id="score-draw-val">0</div>
+                </div>
+                <div class="score-player" id="score-p2-card">
+                    <div class="score-marker o">O</div>
+                    <div class="score-name" id="score-p2-name">Player 2</div>
+                    <div class="score-val" id="score-p2-val">0</div>
+                </div>
+            </div>
+
+            <!-- Status Banner -->
+            <div class="status-banner" id="status-banner">Player 1's Turn (X)</div>
+
+            <!-- Tic Tac Toe Board -->
+            <div class="board-container">
+                <div class="board turn-x" id="board">
+                    <div class="cell" data-index="0"></div>
+                    <div class="cell" data-index="1"></div>
+                    <div class="cell" data-index="2"></div>
+                    <div class="cell" data-index="3"></div>
+                    <div class="cell" data-index="4"></div>
+                    <div class="cell" data-index="5"></div>
+                    <div class="cell" data-index="6"></div>
+                    <div class="cell" data-index="7"></div>
+                    <div class="cell" data-index="8"></div>
+                </div>
+            </div>
+
+            <!-- Control Actions -->
+            <div class="game-actions">
+                <button id="reset-button" class="btn-secondary">
+                    <i class="fa-solid fa-rotate-right"></i> Reset Board
+                </button>
+                <button id="quit-button" class="btn-secondary">
+                    <i class="fa-solid fa-arrow-left"></i> Main Menu
+                </button>
+            </div>
+
+            <!-- Match History log -->
+            <div class="history-section">
+                <div class="history-header">
+                    <h4>Recent Matches</h4>
+                    <button id="clear-history" class="clear-history-btn">Clear</button>
+                </div>
+                <div class="history-list" id="history-list">
+                    <!-- Dynamic items will go here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Rules modal overlay -->
+        <div class="rules-modal" id="rules-modal">
+            <div class="rules-content">
+                <div class="rules-header">
+                    <h2>How to Play</h2>
+                    <button class="rules-close" id="rules-close" aria-label="Close rules">&times;</button>
+                </div>
+                <div class="rules-body">
+                    <p>The goal of Tic-Tac-Toe is to be the first player to get <strong>three in a row</strong> on a 3x3 grid.</p>
+                    <ul>
+                        <li><strong>Turns:</strong> Players take turns placing their marker (X or O) in empty cells.</li>
+                        <li><strong>Winning:</strong> You win by completing a line of three horizontally, vertically, or diagonally.</li>
+                        <li><strong>Draw:</strong> If all 9 squares are full and no player has 3 in a row, the game ends in a draw.</li>
+                        <li><strong>AI Difficulty:</strong> Try to beat the <em>Impossible</em> AI, which is powered by a minimax decision-tree algorithm!</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer credit -->
+    <footer class="credit">
+        <p>Created with <i class="fa-solid fa-heart" style="color: var(--color-o);"></i> for DHANUSH</p>
+    </footer>
+
+    <!-- Game Logic Script -->
+    <script src="script.js"></script>
+</body>
+</html>
